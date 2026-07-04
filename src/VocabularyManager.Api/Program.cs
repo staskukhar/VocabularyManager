@@ -2,11 +2,10 @@ using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using VocabularyManager.Api.DIExtensions;
 using VocabularyManager.Api.ExceptionHandlers;
-using VocabularyManager.Infrastructure.Data;
+using VocabularyManager.Infrastructure;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -72,9 +71,7 @@ builder.Services.AddCors(options =>
         });
 });
 
-builder.Services.AddDbContext<VocabularyContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("VocabularyDbConnection")));
-builder.Services.InjectDependencies();
+builder.Services.InjectDependencies(builder.Configuration);
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
@@ -82,11 +79,7 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-using (IServiceScope scope = app.Services.CreateScope())
-{
-    VocabularyContext context = scope.ServiceProvider.GetRequiredService<VocabularyContext>();
-    await context.Database.MigrateAsync();
-}
+await app.Services.MigrateAsync();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

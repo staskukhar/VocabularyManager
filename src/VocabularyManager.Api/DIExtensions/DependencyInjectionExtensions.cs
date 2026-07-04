@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using VocabularyManager.Api.ActionFilters;
 using VocabularyManager.Infrastructure;
 using VocabularyManager.UseCases.Services.DIExtensions;
@@ -7,9 +8,9 @@ namespace VocabularyManager.Api.DIExtensions
 {
     public static class DependencyInjectionExtensions
     {
-        public static IServiceCollection InjectDependencies(this IServiceCollection services)
+        public static IServiceCollection InjectDependencies(this IServiceCollection services, IConfiguration configuration)
         {
-            services.AddInfrastructure();
+            services.AddInfrastructure(configuration);
             services.AddValidators();
             services.AddStorageManagers();
             services.AddSecondaryServices();
