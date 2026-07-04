@@ -183,17 +183,17 @@ Only unit tests exist. A `VocabularyManager.IntegrationTests` project (xUnit + `
 | 1 | ~~Remove `[Required]`/`[JsonIgnore]` from entities; configure JSON options in API~~ ✓ | XS | High |
 | 2 | ~~Move Oxford parsers to Infrastructure~~ ✓ | S | Medium |
 | 3 | ~~Move `DbContext` registration + migrations into `Infrastructure.DependencyInjection`~~ ✓ | S | Medium |
-| 4 | Create `VocabularyManager.Common`; migrate shared constants | S | Medium |
-| 5 | Add BlazorApp-owned response models; remove `UseCases` reference from BlazorApp | M | Medium |
-| 6 | Introduce request DTOs for write controllers | M | Medium |
-| 7 | Move DI extension methods out of UseCases | S | Low |
-| 8 | Delete empty `Abstractions/` folder | XS | Trivial |
+| 4 | ~~Create `VocabularyManager.Common`; migrate shared constants~~ — dead-code files deleted; `VocabularyConstants` stays in BlazorApp (UI-only concept) ✓ | XS | Low |
+| 5 | ~~Add BlazorApp-owned response models; remove `UseCases` reference from BlazorApp~~ ✓ | M | Medium |
+| 6 | ~~Introduce request DTOs for write controllers~~ ✓ | M | Medium |
+| 7 | ~~Move DI extension methods out of UseCases~~ ✓ | S | Low |
+| 8 | ~~Delete empty `Abstractions/` folder~~ ✓ | XS | Trivial |
 
 ---
 
 ## 5. Verification Checklist
 
-- [ ] `dotnet build VocabularyManager.sln` — zero errors/warnings
-- [ ] `dotnet test` — all unit tests pass
+- [x] `dotnet build VocabularyManager.sln` — zero errors/warnings
+- [x] `dotnet test` — all unit tests pass
 - [ ] `docker-compose up` + smoke-test `DictionaryManagerAPI.http`
 - [ ] Blazor WASM publish: inspect `wwwroot/_framework/` to confirm bundle size reduction (items 4–5)
