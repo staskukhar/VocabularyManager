@@ -1,5 +1,5 @@
-﻿using FluentAssertions;
-using VocabularyManager.Core.Entities;
+using FluentAssertions;
+using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Validators;
 
 namespace VocabularyManager.UnitTests.Validators
@@ -7,58 +7,63 @@ namespace VocabularyManager.UnitTests.Validators
     public class VocabularyValidatorTests
     {
         [Fact]
-        public void Validate_Vocabulary_Test1()
+        public void CreateVocabularyRequestValidator_ValidName_ReturnsValid()
         {
-            //Arrange
-            var expectedResult = true;
-            int errorsNumber = 0;
-            var validator = new VocabularyValidator();
-            var vocabulary = new Vocabulary("some word list", null);
-            
-            //Act
-            var result = validator.Validate(vocabulary);
+            CreateVocabularyRequestValidator validator = new CreateVocabularyRequestValidator();
+            CreateVocabularyRequest request = new CreateVocabularyRequest("some word list", null);
 
-            //Assert
-            result.IsValid
-                .Should().Be(expectedResult);
-            result.Errors.Count
-                .Should().Be(errorsNumber);
+            var result = validator.Validate(request);
+
+            result.IsValid.Should().BeTrue();
+            result.Errors.Count.Should().Be(0);
         }
+
         [Fact]
-        public void Validate_Vocabulary_Test2()
+        public void CreateVocabularyRequestValidator_EmptyName_ReturnsInvalid()
         {
-            //Arrange
-            var expectedResult = false;
-            int errorsNumber = 1;
-            var validator = new VocabularyValidator();
-            var vocabulary = new Vocabulary(String.Empty, null);
+            CreateVocabularyRequestValidator validator = new CreateVocabularyRequestValidator();
+            CreateVocabularyRequest request = new CreateVocabularyRequest(string.Empty, null);
 
-            //Act
-            var result = validator.Validate(vocabulary);
+            var result = validator.Validate(request);
 
-            //Assert
-            result.IsValid
-                .Should().Be(expectedResult);
-            result.Errors.Count
-                .Should().Be(errorsNumber);
+            result.IsValid.Should().BeFalse();
+            result.Errors.Count.Should().Be(1);
         }
+
         [Fact]
-        public void Validate_Vocabulary_Test3()
+        public void CreateVocabularyRequestValidator_NullName_ReturnsInvalid()
         {
-            //Arrange
-            var expectedResult = false;
-            int errorsNumber = 1;
-            var validator = new VocabularyValidator();
-            var vocabulary = new Vocabulary(null, null);
+            CreateVocabularyRequestValidator validator = new CreateVocabularyRequestValidator();
+            CreateVocabularyRequest request = new CreateVocabularyRequest(null!, null);
 
-            //Act
-            var result = validator.Validate(vocabulary);
+            var result = validator.Validate(request);
 
-            //Assert
-            result.IsValid
-                .Should().Be(expectedResult);
-            result.Errors.Count
-                .Should().Be(errorsNumber);
+            result.IsValid.Should().BeFalse();
+            result.Errors.Count.Should().Be(1);
+        }
+
+        [Fact]
+        public void UpdateVocabularyRequestValidator_ValidIdAndName_ReturnsValid()
+        {
+            UpdateVocabularyRequestValidator validator = new UpdateVocabularyRequestValidator();
+            UpdateVocabularyRequest request = new UpdateVocabularyRequest { Id = 1, Name = "updated list" };
+
+            var result = validator.Validate(request);
+
+            result.IsValid.Should().BeTrue();
+            result.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public void UpdateVocabularyRequestValidator_ZeroId_ReturnsInvalid()
+        {
+            UpdateVocabularyRequestValidator validator = new UpdateVocabularyRequestValidator();
+            UpdateVocabularyRequest request = new UpdateVocabularyRequest { Id = 0, Name = "updated list" };
+
+            var result = validator.Validate(request);
+
+            result.IsValid.Should().BeFalse();
+            result.Errors.Count.Should().Be(1);
         }
     }
 }

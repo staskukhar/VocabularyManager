@@ -19,9 +19,12 @@ namespace VocabularyManager.Api.DIExtensions
 
         public static IServiceCollection AddValidators(this IServiceCollection services)
         {
-            services.AddVocabularyValidator();
-            services.AddWordValidator();
-            services.AddMeaningValidator();
+            services.AddCreateVocabularyRequestValidator();
+            services.AddUpdateVocabularyRequestValidator();
+            services.AddAddWordRequestValidator();
+            services.AddUpdateWordRequestValidator();
+            services.AddAddMeaningRequestValidator();
+            services.AddUpdateMeaningRequestValidator();
             services.AddWordDtoValidator();
             return services;
         }
@@ -42,10 +45,12 @@ namespace VocabularyManager.Api.DIExtensions
 
         public static IServiceCollection AddValidationFilters(this IServiceCollection services)
         {
-            services.AddScoped<WordsValidationFilter>();
-            services.AddScoped<WordValidationFilter>();
-            services.AddScoped<VocabularyValidationFilter>();
-            services.AddScoped<MeaningValidationFilter>();
+            services.AddScoped<CreateVocabularyValidationFilter>();
+            services.AddScoped<UpdateVocabularyValidationFilter>();
+            services.AddScoped<AddWordsValidationFilter>();
+            services.AddScoped<UpdateWordValidationFilter>();
+            services.AddScoped<AddMeaningValidationFilter>();
+            services.AddScoped<UpdateMeaningValidationFilter>();
             return services;
         }
     }

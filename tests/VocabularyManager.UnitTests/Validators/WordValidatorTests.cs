@@ -1,5 +1,5 @@
 using FluentAssertions;
-using VocabularyManager.Core.Entities;
+using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Validators;
 
 namespace VocabularyManager.UnitTests.Validators
@@ -7,63 +7,75 @@ namespace VocabularyManager.UnitTests.Validators
     public class WordValidatorTests
     {
         [Fact]
-        public void Validate_Word_With_Valid_Content_Returns_Valid()
+        public void AddWordRequestValidator_ValidContent_ReturnsValid()
         {
-            //Arrange
-            var validator = new WordValidator();
-            var word = new Word("to run");
+            AddWordRequestValidator validator = new AddWordRequestValidator();
+            AddWordRequest request = new AddWordRequest { WordContent = "to run" };
 
-            //Act
-            var result = validator.Validate(word);
+            var result = validator.Validate(request);
 
-            //Assert
             result.IsValid.Should().BeTrue();
             result.Errors.Count.Should().Be(0);
         }
 
         [Fact]
-        public void Validate_Word_With_Empty_Content_Returns_Invalid()
+        public void AddWordRequestValidator_EmptyContent_ReturnsInvalid()
         {
-            //Arrange
-            var validator = new WordValidator();
-            var word = new Word(string.Empty);
+            AddWordRequestValidator validator = new AddWordRequestValidator();
+            AddWordRequest request = new AddWordRequest { WordContent = string.Empty };
 
-            //Act
-            var result = validator.Validate(word);
+            var result = validator.Validate(request);
 
-            //Assert
             result.IsValid.Should().BeFalse();
             result.Errors.Count.Should().Be(1);
         }
 
         [Fact]
-        public void Validate_Word_With_Content_Exceeding_MaxLength_Returns_Invalid()
+        public void AddWordRequestValidator_ContentExceedingMaxLength_ReturnsInvalid()
         {
-            //Arrange
-            var validator = new WordValidator();
-            var word = new Word(new string('a', 201)); // 201 characters, exceeds 200 limit
+            AddWordRequestValidator validator = new AddWordRequestValidator();
+            AddWordRequest request = new AddWordRequest { WordContent = new string('a', 201) };
 
-            //Act
-            var result = validator.Validate(word);
+            var result = validator.Validate(request);
 
-            //Assert
             result.IsValid.Should().BeFalse();
             result.Errors.Count.Should().Be(1);
         }
 
         [Fact]
-        public void Validate_Word_With_Max_Length_Content_Returns_Valid()
+        public void AddWordRequestValidator_ContentAtMaxLength_ReturnsValid()
         {
-            //Arrange
-            var validator = new WordValidator();
-            var word = new Word(new string('a', 200)); // Exactly 200 characters
+            AddWordRequestValidator validator = new AddWordRequestValidator();
+            AddWordRequest request = new AddWordRequest { WordContent = new string('a', 200) };
 
-            //Act
-            var result = validator.Validate(word);
+            var result = validator.Validate(request);
 
-            //Assert
             result.IsValid.Should().BeTrue();
             result.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public void UpdateWordRequestValidator_ValidIdAndContent_ReturnsValid()
+        {
+            UpdateWordRequestValidator validator = new UpdateWordRequestValidator();
+            UpdateWordRequest request = new UpdateWordRequest { Id = 1, WordContent = "to run" };
+
+            var result = validator.Validate(request);
+
+            result.IsValid.Should().BeTrue();
+            result.Errors.Count.Should().Be(0);
+        }
+
+        [Fact]
+        public void UpdateWordRequestValidator_ZeroId_ReturnsInvalid()
+        {
+            UpdateWordRequestValidator validator = new UpdateWordRequestValidator();
+            UpdateWordRequest request = new UpdateWordRequest { Id = 0, WordContent = "to run" };
+
+            var result = validator.Validate(request);
+
+            result.IsValid.Should().BeFalse();
+            result.Errors.Count.Should().Be(1);
         }
     }
 }

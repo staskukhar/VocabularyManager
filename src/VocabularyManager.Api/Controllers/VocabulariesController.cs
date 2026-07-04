@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VocabularyManager.Core.Entities;
-using VocabularyManager.UseCases.Interfaces;
 using VocabularyManager.Api.ActionFilters;
+using VocabularyManager.Api.Mappers;
+using VocabularyManager.Core.Entities;
+using VocabularyManager.UseCases.DTOs;
+using VocabularyManager.UseCases.Interfaces;
 
 namespace VocabularyManager.Api.Controllers
 {
@@ -23,11 +25,10 @@ namespace VocabularyManager.Api.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrator")]
-        [ServiceFilter(typeof(VocabularyValidationFilter))]
-        public async Task<IActionResult> CreateVocabulary(
-            [FromBody] Vocabulary vocabulary)
+        [ServiceFilter(typeof(CreateVocabularyValidationFilter))]
+        public async Task<IActionResult> CreateVocabulary([FromBody] CreateVocabularyRequest request)
         {
-            int vocabularyId = await _vocabularyStoreManager.CreateVocabulary(vocabulary);
+            int vocabularyId = await _vocabularyStoreManager.CreateVocabulary(VocabularyMapper.ToEntity(request));
             return Ok(vocabularyId);
         }
 
@@ -46,10 +47,10 @@ namespace VocabularyManager.Api.Controllers
 
         [HttpPut]
         [Authorize(Roles = "Administrator")]
-        [ServiceFilter(typeof(VocabularyValidationFilter))]
-        public async Task<IActionResult> UpdateVocabularyWithRelations(
-            [FromBody] Vocabulary vocabulary)
+        [ServiceFilter(typeof(UpdateVocabularyValidationFilter))]
+        public async Task<IActionResult> UpdateVocabularyWithRelations([FromBody] UpdateVocabularyRequest request)
         {
+            Vocabulary vocabulary = VocabularyMapper.ToEntity(request);
             await _vocabularyStoreManager.UpdateVocabulary(vocabulary);
             return Ok(vocabulary);
         }

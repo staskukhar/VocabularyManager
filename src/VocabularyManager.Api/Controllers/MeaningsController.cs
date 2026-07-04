@@ -1,7 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VocabularyManager.Api.ActionFilters;
-using VocabularyManager.Core.Entities;
+using VocabularyManager.Api.Mappers;
+using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Interfaces;
 
 namespace VocabularyManager.Api.Controllers
@@ -19,21 +20,21 @@ namespace VocabularyManager.Api.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrator")]
-        [ServiceFilter(typeof(MeaningValidationFilter))]
+        [ServiceFilter(typeof(AddMeaningValidationFilter))]
         public async Task<IActionResult> AddMeaning(
             [FromQuery] int wordId,
-            [FromBody] Meaning meaning)
+            [FromBody] AddMeaningRequest request)
         {
-            int id = await _meaningStorageManager.AddMeaning(meaning, wordId);
+            int id = await _meaningStorageManager.AddMeaning(MeaningMapper.ToEntity(request), wordId);
             return Ok(id);
         }
 
         [HttpPut]
         [Authorize(Roles = "Administrator")]
-        [ServiceFilter(typeof(MeaningValidationFilter))]
-        public async Task<IActionResult> UpdateMeaning([FromBody] Meaning meaning)
+        [ServiceFilter(typeof(UpdateMeaningValidationFilter))]
+        public async Task<IActionResult> UpdateMeaning([FromBody] UpdateMeaningRequest request)
         {
-            await _meaningStorageManager.UpdateMeaning(meaning);
+            await _meaningStorageManager.UpdateMeaning(MeaningMapper.ToEntity(request));
             return Ok();
         }
 

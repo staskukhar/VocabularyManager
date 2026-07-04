@@ -2,15 +2,13 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Immutable;
 using VocabularyManager.Api.ActionFilters;
+using VocabularyManager.Api.Mappers;
 using VocabularyManager.Core.Entities;
+using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Interfaces;
 
 namespace VocabularyManager.Api.Controllers
 {
-    /// <summary>
-    /// REST resource for words: get by id, add, update, delete.
-    /// Parse-by-URL is under GET /api/WordParser?url=...
-    /// </summary>
     [Route("api/[controller]")]
     [ApiController]
     public class WordsController : ControllerBase
@@ -42,12 +40,12 @@ namespace VocabularyManager.Api.Controllers
 
         [HttpPost]
         [Authorize(Roles = "Administrator")]
-        [ServiceFilter(typeof(WordsValidationFilter))]
+        [ServiceFilter(typeof(AddWordsValidationFilter))]
         public async Task<IActionResult> AddWords(
             [FromQuery] int vocabularyId,
-            [FromBody] IEnumerable<Word> words)
+            [FromBody] IEnumerable<AddWordRequest> words)
         {
-            ImmutableList<int> ids = await _vocabularyStoreManager.AddWords(words, vocabularyId);
+            ImmutableList<int> ids = await _vocabularyStoreManager.AddWords(words.Select(WordMapper.ToEntity), vocabularyId);
             return Ok(ids);
         }
 
@@ -61,10 +59,10 @@ namespace VocabularyManager.Api.Controllers
 
         [HttpPut]
         [Authorize(Roles = "Administrator")]
-        [ServiceFilter(typeof(WordValidationFilter))]
-        public async Task<IActionResult> UpdateWord([FromBody] Word word)
+        [ServiceFilter(typeof(UpdateWordValidationFilter))]
+        public async Task<IActionResult> UpdateWord([FromBody] UpdateWordRequest request)
         {
-            await _wordStoreManager.UpdateWord(word);
+            await _wordStoreManager.UpdateWord(WordMapper.ToEntity(request));
             return Ok();
         }
     }
