@@ -1,4 +1,4 @@
-@using VocabularyManager.UseCases.DTOs
+@using VocabularyManager.BlazorApp.Models.Views
 
 @inject IStringLocalizer<SharedResource> SharedLoc
 
@@ -34,7 +34,7 @@
 
 @code {
     [Parameter]
-    public List<WordDTO> Words { get; set; } = new();
+    public List<WordView> Words { get; set; } = new();
 
     [Parameter]
     public int PageSize { get; set; } = 50;

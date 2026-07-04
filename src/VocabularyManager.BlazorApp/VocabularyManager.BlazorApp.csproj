@@ -18,8 +18,5 @@
     <PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="4.13.2" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\VocabularyManager.UseCases\VocabularyManager.UseCases.csproj" />
-  </ItemGroup>
 
 </Project>

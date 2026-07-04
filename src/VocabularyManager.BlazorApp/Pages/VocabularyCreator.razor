@@ -6,8 +6,6 @@
 @using VocabularyManager.BlazorApp.Pages.Components
 @using VocabularyManager.BlazorApp.Pages.Modals
 @using VocabularyManager.BlazorApp.Services
-@using VocabularyManager.UseCases.DTOs
-
 @inject HttpService HttpService
 @inject HttpPathBuilder HttpPathBuilder
 @inject IStringLocalizer<SharedResource> SharedLoc
@@ -88,7 +86,7 @@
 <Modal @ref="modalResult" />
 
 @code {
-    private List<WordDTO> WordList = new List<WordDTO>();
+    private List<WordView> WordList = new List<WordView>();
 
     private bool areWordsLoading = false;
     private bool isListSaving = false;
@@ -117,12 +115,12 @@
 
         if (response.IsSuccessStatusCode)
         {
-            PlainListOfWordsResponseDTO? list = await response.Content
-                .ReadFromJsonAsync<PlainListOfWordsResponseDTO>();
+            PlainWordsResponse? list = await response.Content
+                .ReadFromJsonAsync<PlainWordsResponse>();
             if (list is not null && list.Words.Any())
             {
                 WordList.AddRange(
-                    list.Words.Select(s => new WordDTO(s)));
+                    list.Words.Select(s => new WordView(s)));
             }
         }
         else
@@ -185,8 +183,8 @@
 
         foreach (List<string> row in csvParseResult.DataRows)
         {
-            WordDTO word = new WordDTO();
-            MeaningDTO meaning = new MeaningDTO();
+            WordView word = new WordView();
+            MeaningView meaning = new MeaningView();
             bool hasMeaningData = false;
 
             foreach (CsvFieldMapping mapping in fieldMappings)
@@ -306,7 +304,7 @@
 
     private async Task SaveWordsToVocabulary(int vocabularyId, string vocabularyName)
     {
-        HttpResponseMessage wordsSavingResponse = await HttpService.PostWithJsonAsync<IEnumerable<WordDTO>>(
+        HttpResponseMessage wordsSavingResponse = await HttpService.PostWithJsonAsync<IEnumerable<WordView>>(
             HttpPathBuilder.AddWordEndpoint(vocabularyId),
             WordList
         );

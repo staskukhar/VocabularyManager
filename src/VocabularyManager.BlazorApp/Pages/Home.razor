@@ -1,5 +1,4 @@
 @page "/"
-@using VocabularyManager.UseCases.DTOs
 @using VocabularyManager.BlazorApp.Models
 @using VocabularyManager.BlazorApp.Interfaces
 @using VocabularyManager.BlazorApp.Services
@@ -35,7 +34,7 @@
                 else
                 {
                     <ol class="list-group list-group-flush list-group-numbered">
-                        @foreach (TopWordByDefinitionsDto item in topWords)
+                        @foreach (DashboardTopWordItem item in topWords)
                         {
                             <li class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
@@ -71,7 +70,7 @@
                 else
                 {
                     <ol class="list-group list-group-flush list-group-numbered">
-                        @foreach (TopVocabularyByWordsDto item in topVocabularies)
+                        @foreach (DashboardTopVocabularyItem item in topVocabularies)
                         {
                             <li class="list-group-item d-flex justify-content-between align-items-center">
                                 <a href="/vocabulary/@item.VocabularyId" class="text-primary text-decoration-none fw-medium">@item.VocabularyName</a>
@@ -137,8 +136,8 @@
 
 @code {
     private const int TopCount = 5;
-    private List<TopWordByDefinitionsDto> topWords = new();
-    private List<TopVocabularyByWordsDto> topVocabularies = new();
+    private List<DashboardTopWordItem> topWords = new();
+    private List<DashboardTopVocabularyItem> topVocabularies = new();
     private List<RecentItem> recentWords = new();
     private List<RecentItem> recentVocabularies = new();
     private bool loadingWords = true;
@@ -168,8 +167,8 @@
             string path = HttpPathBuilder.GetDashboardTopWordsEndpoint(TopCount);
             HttpResponseMessage response = await HttpService.GetAsync(path);
             response.EnsureSuccessStatusCode();
-            List<TopWordByDefinitionsDto>? list = await response.Content.ReadFromJsonAsync<List<TopWordByDefinitionsDto>>();
-            topWords = list ?? new List<TopWordByDefinitionsDto>();
+            List<DashboardTopWordItem>? list = await response.Content.ReadFromJsonAsync<List<DashboardTopWordItem>>();
+            topWords = list ?? new List<DashboardTopWordItem>();
         }
         catch
         {
@@ -188,8 +187,8 @@
             string path = HttpPathBuilder.GetDashboardTopVocabulariesEndpoint(TopCount);
             HttpResponseMessage response = await HttpService.GetAsync(path);
             response.EnsureSuccessStatusCode();
-            List<TopVocabularyByWordsDto>? list = await response.Content.ReadFromJsonAsync<List<TopVocabularyByWordsDto>>();
-            topVocabularies = list ?? new List<TopVocabularyByWordsDto>();
+            List<DashboardTopVocabularyItem>? list = await response.Content.ReadFromJsonAsync<List<DashboardTopVocabularyItem>>();
+            topVocabularies = list ?? new List<DashboardTopVocabularyItem>();
         }
         catch
         {
