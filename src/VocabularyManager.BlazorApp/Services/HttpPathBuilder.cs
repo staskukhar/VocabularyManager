@@ -134,6 +134,19 @@ namespace VocabularyManager.BlazorApp.Services
             );
         }
 
+        public string GetPagedWordsEndpoint(int vocabularyId, int page, int pageSize, char? firstLetter)
+        {
+            string basePath = string.Format(
+                string.Concat(
+                    _httpOptions.ApiBaseURL,
+                    _httpOptions.VocabularyTree.PathPrefix,
+                    _httpOptions.VocabularyTree.GetWords),
+                vocabularyId);
+            string url = $"{basePath}?page={page}&pageSize={pageSize}";
+            if (firstLetter.HasValue) url += $"&firstLetter={firstLetter.Value}";
+            return url;
+        }
+
         public string ExportAnkiEndpoint(int vocabularyId)
         {
             return string.Format(

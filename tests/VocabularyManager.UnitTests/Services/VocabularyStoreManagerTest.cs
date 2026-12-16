@@ -4,6 +4,7 @@ using FluentAssertions;
 using NSubstitute;
 using VocabularyManager.Core.Entities;
 using VocabularyManager.Core.Specifications;
+using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Interfaces;
 using VocabularyManager.UseCases.Services.StoreManagers;
 
@@ -103,13 +104,10 @@ namespace VocabularyManager.UnitTests.Services
             //Arrange
             Vocabulary expectedVocabulary = new Vocabulary(_fixture.Create<string>(), null);
             int vocabularyId = _fixture.Create<int>();
-            ISpecification<Vocabulary> spec = new VocabularyWithWordsSpecification(vocabularyId);
             IMeaningStorageManager meaningStorageManager = Substitute.For<IMeaningStorageManager>();
             IRepositoryBase<Vocabulary> repository = Substitute.For<IRepositoryBase<Vocabulary>>();
             repository
-                .FirstOrDefaultAsync(
-                    Arg.Any<ISpecification<Vocabulary>>()
-                )
+                .GetByIdAsync(vocabularyId)
                 .Returns(
                     Task.FromResult<Vocabulary?>(new Vocabulary(expectedVocabulary.Name, expectedVocabulary.SourceUrl)
                         { Id = vocabularyId, Words = new List<Word>() })
@@ -117,14 +115,14 @@ namespace VocabularyManager.UnitTests.Services
             IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository);
 
             //Act
-            Vocabulary wordList = await vocabularyStoreService.GetVocabularyWithWordsById(vocabularyId);
+            VocabularyDetailDto result = await vocabularyStoreService.GetVocabularyById(vocabularyId);
 
             //Assert
-            wordList.Words
-                .Should().NotBeNull();
-            wordList
+            result
                 .Should().NotBeNull()
-                .And.BeOfType<Vocabulary>();
+                .And.BeOfType<VocabularyDetailDto>();
+            result.Id.Should().Be(vocabularyId);
+            result.Name.Should().Be(expectedVocabulary.Name);
         }
     }
 }

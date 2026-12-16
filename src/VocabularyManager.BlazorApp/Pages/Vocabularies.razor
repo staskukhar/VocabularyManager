@@ -93,7 +93,7 @@ else
             </Tab>
             <Tab Title="@SharedLoc["Label_Words"]">
                 <Content>
-                    <ListOfWordPlates Vocabulary="@VocabularyStateManager.Vocabulary"></ListOfWordPlates>
+                    <ListOfWordPlates VocabularyId="@(VocabularyStateManager.Vocabulary?.Id ?? 0)"></ListOfWordPlates>
                 </Content>
             </Tab>
         </Tabs>
@@ -228,7 +228,7 @@ else
         }
     }
 
-    private async Task<VocabularyView?> GetVocabularyWithWordsById(int? vocabularyId)
+    private async Task<VocabularyView?> GetVocabularyById(int? vocabularyId)
     {
         vocabularyLoading = true;
         if (vocabularyId is null)
@@ -258,7 +258,7 @@ else
     {
         if(VocabularyId is not null)
         {
-            VocabularyStateManager.Vocabulary = await GetVocabularyWithWordsById(VocabularyId);
+            VocabularyStateManager.Vocabulary = await GetVocabularyById(VocabularyId);
             if (VocabularyStateManager.Vocabulary is not null)
             {
                 await RecentlyOpenedService.RecordVocabulary(

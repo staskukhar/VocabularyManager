@@ -66,6 +66,8 @@ namespace VocabularyManager.BlazorApp.Models.Configurations
 
         public string GetById { get; set; } = string.Empty;
 
+        public string GetWords { get; set; } = string.Empty;
+
         public string Update { get; set; } = string.Empty;
 
         public string Delete { get; set; } = string.Empty;

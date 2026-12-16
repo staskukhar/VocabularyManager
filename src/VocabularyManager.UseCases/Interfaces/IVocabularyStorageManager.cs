@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using VocabularyManager.Core.Entities;
+using VocabularyManager.UseCases.DTOs;
 
 namespace VocabularyManager.UseCases.Interfaces
 {
@@ -9,7 +10,7 @@ namespace VocabularyManager.UseCases.Interfaces
         Task<ImmutableList<int>> AddWords(IEnumerable<Word> words, int wordListId);
         Task<int> CreateVocabulary(Vocabulary wordList);
         Task<IEnumerable<Vocabulary>> GetVocabularies(bool withWords);
-        Task<Vocabulary> GetVocabularyWithWordsById(int wordListId);
+        Task<VocabularyDetailDto> GetVocabularyById(int vocabularyId);
         Task UpdateVocabulary(Vocabulary wordList);
         Task<int> Delete(int vocabularyId);
     }

@@ -13,13 +13,16 @@ namespace VocabularyManager.Api.Controllers
     public class VocabulariesController : ControllerBase
     {
         private readonly IVocabularyStorageManager _vocabularyStoreManager;
+        private readonly IWordStorageManager _wordStoreManager;
         private readonly IAnkiExportService _ankiExportService;
 
         public VocabulariesController(
             IVocabularyStorageManager vocabularyStoreManager,
+            IWordStorageManager wordStoreManager,
             IAnkiExportService ankiExportService)
         {
             _vocabularyStoreManager = vocabularyStoreManager;
+            _wordStoreManager = wordStoreManager;
             _ankiExportService = ankiExportService;
         }
 
@@ -39,9 +42,9 @@ namespace VocabularyManager.Api.Controllers
         }
 
         [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetVocabularyWithWordsById(int id)
+        public async Task<IActionResult> GetVocabularyDetailsById(int id)
         {
-            Vocabulary vocabulary = await _vocabularyStoreManager.GetVocabularyWithWordsById(id);
+            VocabularyDetailDto vocabulary = await _vocabularyStoreManager.GetVocabularyById(id);
             return Ok(vocabulary);
         }
 
@@ -60,6 +63,22 @@ namespace VocabularyManager.Api.Controllers
         public async Task<IActionResult> DeleteVocabularyById(int id)
         {
             return Ok(await _vocabularyStoreManager.Delete(id));
+        }
+
+        [HttpGet("{id:int}/words")]
+        public async Task<IActionResult> GetWordsPaged(
+            int id,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] char? firstLetter = null)
+        {
+            if (page < 1)
+                return BadRequest("page must be >= 1.");
+            if (!new[] { 5, 10, 20 }.Contains(pageSize))
+                return BadRequest("pageSize must be 5, 10, or 20.");
+
+            PagedWordsResult result = await _wordStoreManager.GetWordsPaged(id, page, pageSize, firstLetter);
+            return Ok(result);
         }
 
         [HttpGet("{id:int}/export/anki")]

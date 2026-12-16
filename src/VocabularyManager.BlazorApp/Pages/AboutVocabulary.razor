@@ -7,7 +7,7 @@
     {
         <div class="flex-column border border-1 border-secondary rounded-2 p-2">
             <div class="text-secondary">@Loc["VocabularyNameLabel"] @Vocabulary.Name</div>
-            <div class="text-secondary">@Loc["NumberOfWords"] @Vocabulary.Words?.Count</div>
+            <div class="text-secondary">@Loc["NumberOfWords"] @Vocabulary.WordCount</div>
             @if (!string.IsNullOrEmpty(Vocabulary.SourceUrl))
             {
                 <div class="text-secondary">@Loc["Source"] @Vocabulary.SourceUrl</div>

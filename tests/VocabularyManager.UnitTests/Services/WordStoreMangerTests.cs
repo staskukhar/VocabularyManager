@@ -1,3 +1,4 @@
+using Ardalis.Specification;
 using AutoFixture;
 using FluentAssertions;
 using NSubstitute;
@@ -28,7 +29,8 @@ namespace VocabularyManager.UnitTests.Services
             repository
                 .DeleteAsync(Arg.Any<Word>())
                 .Returns(Task.CompletedTask);
-            IWordStorageManager wordStoreService = new WordStorageManager(repository);
+            IRepositoryBase<Vocabulary> vocabularyRepository = Substitute.For<IRepositoryBase<Vocabulary>>();
+            IWordStorageManager wordStoreService = new WordStorageManager(repository, vocabularyRepository);
 
             //Act
             int? deletedWordId = await wordStoreService.DeleteWordById(wordId);
@@ -50,7 +52,8 @@ namespace VocabularyManager.UnitTests.Services
             repository
                 .UpdateAsync(Arg.Any<Word>())
                 .Returns(Task.CompletedTask);
-            WordStorageManager wordStoreService = new WordStorageManager(repository);
+            IRepositoryBase<Vocabulary> vocabularyRepository = Substitute.For<IRepositoryBase<Vocabulary>>();
+            WordStorageManager wordStoreService = new WordStorageManager(repository, vocabularyRepository);
 
             //Act && Assert
             await wordStoreService.UpdateWord(word);

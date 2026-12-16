@@ -1,9 +1,10 @@
 using Ardalis.Specification;
+using System.Collections.Immutable;
 using VocabularyManager.Core.Entities;
+using VocabularyManager.Core.Specifications;
+using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Exceptions;
 using VocabularyManager.UseCases.Interfaces;
-using VocabularyManager.Core.Specifications;
-using System.Collections.Immutable;
 
 namespace VocabularyManager.UseCases.Services.StoreManagers
 {
@@ -91,16 +92,21 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
             return createdVocabulary.Id;
         }
 
-        public async Task<Vocabulary> GetVocabularyWithWordsById(int vocabularyId)
+        public async Task<VocabularyDetailDto> GetVocabularyById(int vocabularyId)
         {
-            var spec = new VocabularyWithWordsSpecification(vocabularyId);
-
-            Vocabulary? vocabulary = await _vocabularyRepository.FirstOrDefaultAsync(spec);
-            if (vocabulary == null)
-            {
+            Vocabulary vocabulary = await _vocabularyRepository.GetByIdAsync(vocabularyId) ??
                 throw new EntityNotFoundException(nameof(Vocabulary), vocabularyId);
-            }
-            return vocabulary;
+
+            int wordCount = await _wordRepository.CountAsync(
+                new WordsQueryBuilder().ForVocabulary(vocabularyId).BuildCount());
+
+            return new VocabularyDetailDto
+            {
+                Id = vocabulary.Id,
+                Name = vocabulary.Name,
+                SourceUrl = vocabulary.SourceUrl,
+                WordCount = wordCount
+            };
         }
 
         public async Task<IEnumerable<Vocabulary>> GetVocabularies(bool withWords)

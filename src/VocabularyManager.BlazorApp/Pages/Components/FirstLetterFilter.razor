@@ -9,7 +9,7 @@
             id="btn-radio-@letter"
             type="radio"
             class="btn-check"
-            @onclick="@(() => OnChange(letter))"
+            @onclick="@(() => OnChange.InvokeAsync(letter))"
             name="btnradio"
             autocomplete="off" />
         <label class="btn btn-outline-primary" for="btn-radio-@letter">@letter</label>
@@ -19,7 +19,7 @@
         id="btn-clear"
         type="radio"
         class="btn-check"
-        @onclick="@(() => OnFilterCleared())"
+        @onclick="@(() => OnFilterCleared.InvokeAsync())"
         name="btnradio"
         autocomplete="off" />
     <label class="btn btn-outline-danger" for="btn-clear">@SharedLoc["Filter_Clear"]</label>
@@ -30,8 +30,8 @@
     public IEnumerable<char> Letters { get; set; } = System.Array.Empty<char>();
 
     [Parameter]
-    public Action<char> OnChange { get; set; } = (char c) => { };
+    public EventCallback<char> OnChange { get; set; }
 
     [Parameter]
-    public Action OnFilterCleared { get; set; } = () => { };
+    public EventCallback OnFilterCleared { get; set; }
 }
