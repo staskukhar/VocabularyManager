@@ -45,7 +45,7 @@ namespace VocabularyManager.Api.Controllers
             [FromQuery] int vocabularyId,
             [FromBody] IEnumerable<AddWordRequest> words)
         {
-            ImmutableList<int> ids = await _vocabularyStoreManager.AddWords(words.Select(WordMapper.ToEntity), vocabularyId);
+            ImmutableList<int> ids = await _vocabularyStoreManager.AddWords(words, vocabularyId);
             return Ok(ids);
         }
 

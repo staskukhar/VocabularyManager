@@ -14,6 +14,8 @@ namespace VocabularyManager.Core.Entities
 
         public Word? Word { get; set; }
 
+        public List<Example> Examples { get; set; } = [];
+
         public Meaning() { }
 
         public Meaning(string? lexemeType, string? definition, string? level)

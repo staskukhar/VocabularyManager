@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY src/VocabularyManager.BlazorApp/VocabularyManager.BlazorApp.csproj src/VocabularyManager.BlazorApp/
 COPY src/VocabularyManager.Core/VocabularyManager.Core.csproj src/VocabularyManager.Core/
 COPY src/VocabularyManager.UseCases/VocabularyManager.UseCases.csproj src/VocabularyManager.UseCases/
 
-RUN dotnet restore src/VocabularyManager.BlazorApp/VocabularyManager.BlazorApp.csproj
+RUN dotnet restore src/VocabularyManager.BlazorApp/VocabularyManager.BlazorApp.csproj --source https://api.nuget.org/v3/index.json
 
 COPY src/ src/
 

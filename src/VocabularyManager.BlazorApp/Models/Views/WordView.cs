@@ -6,6 +6,7 @@ namespace VocabularyManager.BlazorApp.Models.Views
         public string WordContent { get; set; } = string.Empty;
         public int VocabularyId { get; set; }
         public List<MeaningView> Meanings { get; set; } = new List<MeaningView>();
+        public bool EnrichWithAi { get; set; } = false;
 
         public WordView() { }
 

@@ -21,6 +21,33 @@ namespace VocabularyManager.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("VocabularyManager.Core.Entities.Example", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 1L, null, null, null, null, null);
+
+                    b.Property<bool>("IsAiGenerated")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MeaningId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Sentence")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MeaningId");
+
+                    b.ToTable("Examples");
+                });
+
             modelBuilder.Entity("VocabularyManager.Core.Entities.Meaning", b =>
                 {
                     b.Property<int>("Id")
@@ -102,6 +129,17 @@ namespace VocabularyManager.Infrastructure.Migrations
                     b.ToTable("Words");
                 });
 
+            modelBuilder.Entity("VocabularyManager.Core.Entities.Example", b =>
+                {
+                    b.HasOne("VocabularyManager.Core.Entities.Meaning", "Meaning")
+                        .WithMany("Examples")
+                        .HasForeignKey("MeaningId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Meaning");
+                });
+
             modelBuilder.Entity("VocabularyManager.Core.Entities.Meaning", b =>
                 {
                     b.HasOne("VocabularyManager.Core.Entities.Word", "Word")
@@ -122,6 +160,11 @@ namespace VocabularyManager.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Vocabulary");
+                });
+
+            modelBuilder.Entity("VocabularyManager.Core.Entities.Meaning", b =>
+                {
+                    b.Navigation("Examples");
                 });
 
             modelBuilder.Entity("VocabularyManager.Core.Entities.Vocabulary", b =>

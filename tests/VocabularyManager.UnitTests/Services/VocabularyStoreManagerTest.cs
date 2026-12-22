@@ -8,6 +8,7 @@ using VocabularyManager.UseCases.DTOs;
 using VocabularyManager.UseCases.Interfaces;
 using VocabularyManager.UseCases.Services.StoreManagers;
 
+
 namespace VocabularyManager.UnitTests.Services
 {
     public class VocabularyStoreManagerTest
@@ -41,7 +42,7 @@ namespace VocabularyManager.UnitTests.Services
                 .FirstOrDefaultAsync(Arg.Any<ISpecification<Word>>())
                 .Returns(Task.FromResult<Word?>(null));
 
-            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository);
+            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository, Substitute.For<IEnrichmentPublisher>());
 
             //Act
             int? wordId = await vocabularyStoreService.AddWord(word, vocabularyId);
@@ -65,7 +66,7 @@ namespace VocabularyManager.UnitTests.Services
                 .Returns(
                     Task.FromResult(new Vocabulary(vocabulary.Name, vocabulary.SourceUrl) { Id = expectedId })
             );
-            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository);
+            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository, Substitute.For<IEnrichmentPublisher>());
 
             //Act
             int? vocabularyId = await vocabularyStoreService.CreateVocabulary(vocabulary);
@@ -87,7 +88,7 @@ namespace VocabularyManager.UnitTests.Services
             repository
                 .ListAsync()
                 .Returns(Task.FromResult(vocabulary));
-            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository);
+            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository, Substitute.For<IEnrichmentPublisher>());
 
             //Act
             var result = await vocabularyStoreService.GetVocabularies(false);
@@ -112,7 +113,7 @@ namespace VocabularyManager.UnitTests.Services
                     Task.FromResult<Vocabulary?>(new Vocabulary(expectedVocabulary.Name, expectedVocabulary.SourceUrl)
                         { Id = vocabularyId, Words = new List<Word>() })
             );
-            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository);
+            IVocabularyStorageManager vocabularyStoreService = new VocabularyStorageManager(meaningStorageManager, repository, _wordRepository, Substitute.For<IEnrichmentPublisher>());
 
             //Act
             VocabularyDetailDto result = await vocabularyStoreService.GetVocabularyById(vocabularyId);

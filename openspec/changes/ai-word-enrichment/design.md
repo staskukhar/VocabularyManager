@@ -17,6 +17,7 @@ The API is a Clean Architecture ASP.NET Core app with five layers: `Core`, `UseC
 - DALL-E image generation (Feature 2).
 - Manual example authoring via the UI.
 - Retry UI / enrichment status polling endpoint (can be added later).
+- Filling in missing definitions on meanings that already exist.
 
 ## Decisions
 
@@ -66,6 +67,20 @@ The API is a Clean Architecture ASP.NET Core app with five layers: `Core`, `UseC
 
 **Rationale:** Examples are always AI-generated in this change. A manual create endpoint can be added later if needed; omitting it prevents accidental misuse and keeps `IsAiGenerated` semantically trustworthy.
 
+### 7. Separate message for meaning generation
+
+**Decision:** A word added without meanings is published as `EnrichWordMessage { WordId, WordContent }`, which EasyNetQ routes to its own queue. The consumer skips words that are missing or already have meanings.
+
+**Rationale:** `EnrichMeaningMessage` requires a `MeaningId`, which does not exist yet. Checking for existing meanings at consume time keeps redelivery and repeated adds from creating duplicates, so the publisher does not need to know the word's current state.
+
+### 8. One model call returns meanings and examples
+
+**Decision:** `GenerateMeaningsAsync` asks for structured JSON output holding every meaning together with its example, and the consumer saves them in a single `SaveChanges`.
+
+**Rationale:** One call per word instead of one per meaning, and no partially enriched word if something fails. Model output is untrusted input, so it is validated before saving (see the spec).
+
+**Alternative considered:** Generate meanings first, then publish an `EnrichMeaningMessage` for each. Reuses the example path but costs more calls and can leave meanings without examples.
+
 ## Layer mapping
 
 ```
@@ -77,7 +92,8 @@ Core/Specifications/
 
 UseCases/Interfaces/
   IWordEnrichmentService            ← Task<string> GenerateExampleAsync(wordContent, lexemeType, level)
-  IEnrichmentPublisher              ← Task PublishAsync(EnrichMeaningMessage)
+                                      Task<IReadOnlyList<GeneratedMeaning>> GenerateMeaningsAsync(wordContent, maxMeanings)
+  IEnrichmentPublisher              ← Task PublishAsync(EnrichMeaningMessage | EnrichWordMessage)
 
 Infrastructure/Messaging/
   EnrichMeaningMessage              ← record { MeaningId, WordContent, LexemeType?, Level? }
@@ -99,7 +115,10 @@ UseCases/DTOs/
   AddWordRequest                    ← gains bool EnrichWithAi (default false)
 
 UseCases/Services/StoreManagers/
-  VocabularyStorageManager          ← calls IEnrichmentPublisher per meaning when flag is set
+  VocabularyStorageManager          ← calls IEnrichmentPublisher per meaning when flag is set,
+                                      or once per word when the request has no meanings
+  EnrichWordMessage                 ← record { WordId, WordContent }
+  GeneratedMeaning                  ← record { LexemeType, Definition, Level, Example }
 ```
 
 ## Risks / Trade-offs
@@ -121,6 +140,8 @@ Rollback: remove the migration (`dotnet ef migrations remove`), revert the API d
 ## Configuration
 
 The Azure OpenAI deployment name and model are stored as configurable placeholders in `appsettings.json` (e.g. under `AzureOpenAI:DeploymentName`). No default value is committed; the deployment name is required at runtime and the application should fail fast on startup if it is absent.
+
+`Enrichment:MaxMeaningsPerWord` sets the maximum number of generated meanings. It defaults to 3, can be overridden with `ENRICHMENT_MAX_MEANINGS_PER_WORD` through `docker-compose.yml`, and the application should fail fast on startup if the value is not a positive integer.
 
 ## Resolved Decisions
 

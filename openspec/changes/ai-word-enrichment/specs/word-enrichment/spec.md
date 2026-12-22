@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Enables AI-driven generation of example sentences for word meanings, storing them in a dedicated `Example` entity linked to `Meaning`, and exposing enrichment as an opt-in flag on the word-add flow with asynchronous processing via a message queue.
+Enables AI-driven generation of meanings for words that have none and of example sentences for word meanings, storing examples in a dedicated `Example` entity linked to `Meaning`, and exposing enrichment as an opt-in flag on the word-add flow with asynchronous processing via a message queue.
 
 ## ADDED Requirements
 
@@ -18,7 +18,7 @@ The system SHALL persist example sentences as `Example` records linked to a `Mea
 - **THEN** all associated examples are also deleted (cascade)
 
 ### Requirement: Opt-in enrichment on word add
-The system SHALL accept a `bool enrichWithAi` field on the word-add request (default `false`). When `true` and after the word and its meanings are persisted, the system SHALL enqueue one enrichment message per meaning.
+The system SHALL accept a `bool enrichWithAi` field on the word-add request (default `false`). When `true` and after the word and its meanings are persisted, the system SHALL enqueue one enrichment message per meaning. When `true` and the request contains no meanings, the system SHALL enqueue one meaning-generation message for the word.
 
 #### Scenario: Enrichment flag absent defaults to false
 - **WHEN** a word is added without the `enrichWithAi` field
@@ -27,6 +27,40 @@ The system SHALL accept a `bool enrichWithAi` field on the word-add request (def
 #### Scenario: Enrichment flag set to true queues messages
 - **WHEN** a word with two meanings is added with `enrichWithAi = true`
 - **THEN** two enrichment messages are published to the queue, one per meaning, and the API responds immediately without waiting for generation
+
+#### Scenario: Word without meanings queues meaning generation
+- **WHEN** a word with no meanings is added with `enrichWithAi = true`
+- **THEN** one meaning-generation message is published for that word and the API responds immediately without waiting for generation
+
+### Requirement: Meaning generation for words without meanings
+The system SHALL consume a meaning-generation message and, when the word has no meanings, generate up to a configured maximum number of meanings using the Azure OpenAI model. The maximum SHALL be configurable and SHALL default to 3. Each generated meaning SHALL have a part of speech, a definition, a CEFR level, and one example with `IsAiGenerated = true`.
+
+#### Scenario: Successful generation persists meanings with examples
+- **WHEN** a meaning-generation message is consumed for a word that has no meanings
+- **THEN** between one and the configured maximum number of meanings are saved for the word, each with one AI-generated example
+
+#### Scenario: Configured maximum is respected
+- **WHEN** the maximum is configured as 2 and the model returns more than two meanings
+- **THEN** only two meanings are saved
+
+#### Scenario: Word that already has meanings is left unchanged
+- **WHEN** a meaning-generation message is consumed for a word that already has at least one meaning
+- **THEN** no meanings or examples are added
+
+#### Scenario: Deleted word is discarded
+- **WHEN** a meaning-generation message is consumed for a word that no longer exists
+- **THEN** the message is discarded without calling the model
+
+#### Scenario: Unusable generation result
+- **WHEN** the model call fails or returns no meaning with a definition
+- **THEN** nothing is saved for the word and the message is handled as a failed message according to EasyNetQ defaults
+
+### Requirement: Validation of generated meanings
+The system SHALL validate model output before saving it: a level outside `A1`–`C2` SHALL be stored as empty, text longer than its column limit SHALL be truncated, and a meaning without a definition or an example SHALL be discarded.
+
+#### Scenario: Invalid level is cleared
+- **WHEN** the model returns a meaning with a definition and the level `advanced`
+- **THEN** the meaning is saved with an empty level
 
 ### Requirement: Asynchronous example generation
 The system SHALL consume enrichment messages from a RabbitMQ queue and generate one example sentence per message by calling an Azure OpenAI model via Semantic Kernel. On successful generation, the system SHALL persist the result as an `Example` with `IsAiGenerated = true`.

@@ -9,7 +9,8 @@ namespace VocabularyManager.Core.Specifications
         {
             Query
                 .Where(w => w.WordContent == wordContent)
-                .Include(w => w.Meanings);
+                .Include(w => w.Meanings)
+                .ThenInclude(m => m.Examples);
         }
     }
 }

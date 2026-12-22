@@ -6,14 +6,7 @@ namespace VocabularyManager.BlazorApp.Services
     {
         public static WordView CloneWord(WordView word)
         {
-            List<MeaningView> clonedMeanings = word.Meanings.Select(m => new MeaningView
-            {
-                Id = m.Id,
-                LexemeType = m.LexemeType,
-                Definition = m.Definition,
-                Level = m.Level,
-                WordId = m.WordId
-            }).ToList();
+            List<MeaningView> clonedMeanings = word.Meanings.Select(CloneMeaning).ToList();
 
             return new WordView
             {
@@ -32,7 +25,14 @@ namespace VocabularyManager.BlazorApp.Services
                 LexemeType = meaning.LexemeType,
                 Definition = meaning.Definition,
                 Level = meaning.Level,
-                WordId = meaning.WordId
+                WordId = meaning.WordId,
+                Examples = meaning.Examples.Select(e => new ExampleView
+                {
+                    Id = e.Id,
+                    Sentence = e.Sentence,
+                    IsAiGenerated = e.IsAiGenerated,
+                    MeaningId = e.MeaningId
+                }).ToList()
             };
         }
     }

@@ -34,6 +34,11 @@
     }
 </div>
 
+<div class="form-check mt-3">
+    <InputCheckbox class="form-check-input" id="enrichWithAi" @bind-Value="word.EnrichWithAi" />
+    <label class="form-check-label" for="enrichWithAi">Enrich with AI</label>
+</div>
+
 <div class="mt-2">
     <Button Type="ButtonType.Submit" Color="ButtonColor.Success" @onclick="CreateWord">@SharedLoc["Btn_Create"]</Button>
     <Button Type="ButtonType.Reset" Color="ButtonColor.Danger" @onclick="OnCloseFunc">@SharedLoc["Btn_Cancel"]</Button>

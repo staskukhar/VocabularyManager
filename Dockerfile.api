@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY src/VocabularyManager.Api/VocabularyManager.Api.csproj src/VocabularyManager.Api/
@@ -6,7 +6,7 @@ COPY src/VocabularyManager.Core/VocabularyManager.Core.csproj src/VocabularyMana
 COPY src/VocabularyManager.Infrastructure/VocabularyManager.Infrastructure.csproj src/VocabularyManager.Infrastructure/
 COPY src/VocabularyManager.UseCases/VocabularyManager.UseCases.csproj src/VocabularyManager.UseCases/
 
-RUN dotnet restore src/VocabularyManager.Api/VocabularyManager.Api.csproj
+RUN dotnet restore src/VocabularyManager.Api/VocabularyManager.Api.csproj --source https://api.nuget.org/v3/index.json
 
 COPY src/ src/
 
@@ -15,7 +15,7 @@ RUN dotnet publish src/VocabularyManager.Api/VocabularyManager.Api.csproj \
     -o /app/publish \
     --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/publish .

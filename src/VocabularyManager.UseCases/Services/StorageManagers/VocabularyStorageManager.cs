@@ -11,22 +11,23 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
     public class VocabularyStorageManager : IVocabularyStorageManager
     {
         private readonly IMeaningStorageManager _meaningStorageManager;
-
         private readonly IRepositoryBase<Vocabulary> _vocabularyRepository;
-
         private readonly IWordRepository _wordRepository;
+        private readonly IEnrichmentPublisher _enrichmentPublisher;
 
         public VocabularyStorageManager(
             IMeaningStorageManager meaningStorageManager,
             IRepositoryBase<Vocabulary> vocabularyRepository,
-            IWordRepository wordRepository)
+            IWordRepository wordRepository,
+            IEnrichmentPublisher enrichmentPublisher)
         {
             _meaningStorageManager = meaningStorageManager;
             _vocabularyRepository = vocabularyRepository;
             _wordRepository = wordRepository;
+            _enrichmentPublisher = enrichmentPublisher;
         }
 
-        public async Task<ImmutableList<int>> AddWords(IEnumerable<Word> words, int vocabularyId)
+        public async Task<ImmutableList<int>> AddWords(IEnumerable<AddWordRequest> requests, int vocabularyId)
         {
             Vocabulary? vocabulary = await _vocabularyRepository.FirstOrDefaultAsync(
                 new VocabularyWithWordsSpecification(vocabularyId));
@@ -35,33 +36,78 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                 throw new EntityNotFoundException(nameof(Vocabulary), vocabularyId);
             }
 
-            List<Word> newWords = [];
-            foreach (Word word in words)
+            List<(Word Word, bool EnrichWithAi)> newWordEntries = [];
+            List<(List<Meaning> Meanings, string WordContent)> pendingEnrichment = [];
+            List<Word> pendingMeaningGeneration = [];
+
+            foreach (AddWordRequest request in requests)
             {
-                Word? existingWord = vocabulary.Words.FirstOrDefault(w => w.WordContent == word.WordContent && w.VocabularyId == vocabularyId);
+                Word requestWord = MapToWord(request);
+
+                Word? existingWord = vocabulary.Words.FirstOrDefault(
+                    w => w.WordContent == requestWord.WordContent && w.VocabularyId == vocabularyId);
+
                 if (existingWord != null)
                 {
-                    await _meaningStorageManager.AddMeanings(word.Meanings, existingWord.Id);
+                    IEnumerable<int> addedMeaningIds = await _meaningStorageManager.AddMeanings(requestWord.Meanings, existingWord.Id);
+                    if (request.EnrichWithAi && addedMeaningIds.Any())
+                    {
+                        List<Meaning> addedMeanings = requestWord.Meanings
+                            .Where(m => addedMeaningIds.Contains(m.Id))
+                            .ToList();
+                        pendingEnrichment.Add((addedMeanings, request.WordContent));
+                    }
+
+                    if (request.EnrichWithAi && requestWord.Meanings.Count == 0)
+                    {
+                        pendingMeaningGeneration.Add(existingWord);
+                    }
                 }
                 else
                 {
-                    word.VocabularyId = vocabularyId;
-                    newWords.Add(
-                        await _wordRepository.AddAsync(word));
+                    requestWord.VocabularyId = vocabularyId;
+                    Word addedWord = await _wordRepository.AddAsync(requestWord);
+                    newWordEntries.Add((addedWord, request.EnrichWithAi));
+
+                    if (request.EnrichWithAi && requestWord.Meanings.Count == 0)
+                    {
+                        pendingMeaningGeneration.Add(addedWord);
+                    }
                 }
             }
 
             await _vocabularyRepository.SaveChangesAsync();
 
-            foreach (Word newWord in newWords)
+            foreach ((Word newWord, bool enrichWithAi) in newWordEntries)
             {
                 if (newWord.Meanings.Count > 0)
                 {
                     await _meaningStorageManager.AddMeanings(newWord.Meanings, newWord.Id);
+                    if (enrichWithAi)
+                    {
+                        pendingEnrichment.Add((newWord.Meanings, newWord.WordContent));
+                    }
                 }
             }
 
-            return newWords.Select(w => w.Id).ToImmutableList();
+            foreach ((List<Meaning> meanings, string wordContent) in pendingEnrichment)
+            {
+                foreach (Meaning meaning in meanings.Where(m => m.Id > 0))
+                {
+                    await _enrichmentPublisher.PublishAsync(
+                        new EnrichMeaningMessage(meaning.Id, wordContent, meaning.LexemeType, meaning.Level),
+                        CancellationToken.None);
+                }
+            }
+
+            foreach (Word word in pendingMeaningGeneration)
+            {
+                await _enrichmentPublisher.PublishAsync(
+                    new EnrichWordMessage(word.Id, word.WordContent),
+                    CancellationToken.None);
+            }
+
+            return newWordEntries.Select(entry => entry.Word.Id).ToImmutableList();
         }
 
         public async Task<int> AddWord(Word word, int vocabularyId)
@@ -72,9 +118,8 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                 throw new EntityNotFoundException(nameof(Vocabulary), vocabularyId);
             }
 
-            // Check if word already exists in this vocabulary
-            var spec = new WordByContentAndVocabularySpecification(word.WordContent, vocabularyId);
-            var existingWord = await _wordRepository.FirstOrDefaultAsync(spec);
+            WordByContentAndVocabularySpecification spec = new(word.WordContent, vocabularyId);
+            Word? existingWord = await _wordRepository.FirstOrDefaultAsync(spec);
             if (existingWord != null)
             {
                 throw new DuplicateWordException(word.WordContent, vocabularyId);
@@ -124,16 +169,22 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
 
         public async Task<int> Delete(int vocabularyId)
         {
-            var spec = new VocabularyWithWordsSpecification(vocabularyId);
-
+            VocabularyWithWordsSpecification spec = new(vocabularyId);
             Vocabulary? vocabulary = await _vocabularyRepository.FirstOrDefaultAsync(spec);
             if (vocabulary == null)
             {
                 throw new EntityNotFoundException(nameof(Vocabulary), vocabularyId);
             }
+
             await _vocabularyRepository.DeleteAsync(vocabulary);
             await _vocabularyRepository.SaveChangesAsync();
             return vocabularyId;
         }
+
+        private static Word MapToWord(AddWordRequest request) =>
+            new Word(request.WordContent)
+            {
+                Meanings = request.Meanings.Select(m => new Meaning(m.LexemeType, m.Definition, m.Level)).ToList()
+            };
     }
 }

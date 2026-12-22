@@ -72,6 +72,21 @@ else
                 <MeaningForm Meaning="meaning"
                              ShowDeleteButton="@(!isGlobalMode && isAdmin)"
                              OnDelete="@(() => RemoveMeaning(meaning))" />
+                @if (meaning.Examples.Count > 0)
+                {
+                    <div class="examples-section ms-2 mb-2">
+                        @foreach (var example in meaning.Examples)
+                        {
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="text-secondary small">@example.Sentence</span>
+                                @if (example.IsAiGenerated)
+                                {
+                                    <FluentBadge Appearance="Appearance.Accent">AI</FluentBadge>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
             }
             @if (!isGlobalMode && isAdmin)
             {

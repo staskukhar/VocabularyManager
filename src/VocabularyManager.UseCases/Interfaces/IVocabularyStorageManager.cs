@@ -7,7 +7,7 @@ namespace VocabularyManager.UseCases.Interfaces
     public interface IVocabularyStorageManager
     {
         Task<int> AddWord(Word word, int wordListId);
-        Task<ImmutableList<int>> AddWords(IEnumerable<Word> words, int wordListId);
+        Task<ImmutableList<int>> AddWords(IEnumerable<AddWordRequest> requests, int vocabularyId);
         Task<int> CreateVocabulary(Vocabulary wordList);
         Task<IEnumerable<Vocabulary>> GetVocabularies(bool withWords);
         Task<VocabularyDetailDto> GetVocabularyById(int vocabularyId);

@@ -8,6 +8,8 @@ namespace VocabularyManager.BlazorApp.Models.Views
         public string? Level { get; set; }
         public int WordId { get; set; }
 
+        public List<ExampleView> Examples { get; set; } = [];
+
         public MeaningView() { }
 
         public MeaningView(string? lexemeType, string? definition, string? level)

@@ -72,6 +72,7 @@ builder.Services.AddCors(options =>
 });
 
 builder.Services.InjectDependencies(builder.Configuration);
+builder.Services.AddHostedService<VocabularyManager.Infrastructure.EnrichmentBackgroundService>();
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
