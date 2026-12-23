@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 468" width="1120" height="468" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#EA580C"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7C3AED"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <filter id="card-shadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1120" height="468" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="560" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">Async AI Enrichment Architecture</text>
+  <text x="560" y="64" text-anchor="middle" font-size="13" fill="#64748B">VocabularyManager · .NET 10</text>
+
+  <!-- Subtle Async Pipeline Zone -->
+  <rect x="284" y="256" width="804" height="148" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6,5"/>
+  <text x="304" y="279" font-size="10.5" font-weight="700" letter-spacing="0.8" fill="#64748B">ASYNC BACKGROUND PIPELINE</text>
+
+  <!-- ================= TOP ROW (SYNC) ================= -->
+
+  <!-- Blazor UI -->
+  <g filter="url(#card-shadow)">
+    <rect x="48" y="108" width="184" height="96" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+    <path d="M 60 108 H 220 A 12 12 0 0 1 232 120 V 120 H 48 V 120 A 12 12 0 0 1 60 108 Z" fill="#64748B"/>
+  </g>
+  <text x="140" y="150" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Blazor UI</text>
+  <text x="140" y="174" text-anchor="middle" font-size="12" fill="#64748B">Opt-in AI request</text>
+
+  <!-- Web API -->
+  <g filter="url(#card-shadow)">
+    <rect x="312" y="108" width="192" height="96" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+    <path d="M 324 108 H 492 A 12 12 0 0 1 504 120 V 120 H 312 V 120 A 12 12 0 0 1 324 108 Z" fill="#2563EB"/>
+  </g>
+  <text x="408" y="150" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Web API</text>
+  <text x="408" y="174" text-anchor="middle" font-size="12" fill="#64748B">Save &amp; return HTTP 200</text>
+
+  <!-- PostgreSQL -->
+  <g filter="url(#card-shadow)">
+    <rect x="592" y="108" width="192" height="96" rx="12" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+    <path d="M 604 108 H 772 A 12 12 0 0 1 784 120 V 120 H 592 V 120 A 12 12 0 0 1 604 108 Z" fill="#059669"/>
+  </g>
+  <text x="688" y="150" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">PostgreSQL</text>
+  <text x="688" y="174" text-anchor="middle" font-size="12" fill="#64748B">Words, examples, images</text>
+
+  <!-- Anki Export -->
+  <g filter="url(#card-shadow)">
+    <rect x="872" y="108" width="192" height="96" rx="12" fill="#FFFFFF" stroke="#86EFAC" stroke-width="1.5"/>
+    <path d="M 884 108 H 1052 A 12 12 0 0 1 1064 120 V 120 H 872 V 120 A 12 12 0 0 1 884 108 Z" fill="#16A34A"/>
+  </g>
+  <text x="968" y="150" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Anki Export</text>
+  <text x="968" y="174" text-anchor="middle" font-size="12" fill="#64748B">Cards with inline images</text>
+
+  <!-- ================= BOTTOM ROW (ASYNC) ================= -->
+
+  <!-- RabbitMQ -->
+  <g filter="url(#card-shadow)">
+    <rect x="312" y="294" width="192" height="92" rx="12" fill="#FFFFFF" stroke="#FDBA74" stroke-width="1.5"/>
+    <path d="M 324 294 H 492 A 12 12 0 0 1 504 306 V 306 H 312 V 306 A 12 12 0 0 1 324 294 Z" fill="#EA580C"/>
+  </g>
+  <text x="408" y="335" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">RabbitMQ</text>
+  <text x="408" y="359" text-anchor="middle" font-size="12" fill="#64748B">EasyNetQ · 3 event types</text>
+
+  <!-- Background Worker -->
+  <g filter="url(#card-shadow)">
+    <rect x="592" y="294" width="192" height="92" rx="12" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.5"/>
+    <path d="M 604 294 H 772 A 12 12 0 0 1 784 306 V 306 H 592 V 306 A 12 12 0 0 1 604 294 Z" fill="#2563EB"/>
+  </g>
+  <text x="688" y="335" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Worker</text>
+  <text x="688" y="359" text-anchor="middle" font-size="12" fill="#64748B">Hosted BackgroundService</text>
+
+  <!-- Azure OpenAI -->
+  <g filter="url(#card-shadow)">
+    <rect x="872" y="294" width="192" height="92" rx="12" fill="#FFFFFF" stroke="#C4B5FD" stroke-width="1.5"/>
+    <path d="M 884 294 H 1052 A 12 12 0 0 1 1064 306 V 306 H 872 V 306 A 12 12 0 0 1 884 294 Z" fill="#7C3AED"/>
+  </g>
+  <text x="968" y="335" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Azure OpenAI</text>
+  <text x="968" y="359" text-anchor="middle" font-size="12" fill="#64748B">LLM + gpt-image-2</text>
+
+  <!-- ================= ARROWS ================= -->
+
+  <!-- Blazor -> Web API -->
+  <line x1="232" y1="156" x2="308" y2="156" stroke="#2563EB" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+  <text x="270" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#1D4ED8">POST / PUT</text>
+
+  <!-- Web API -> PostgreSQL -->
+  <line x1="504" y1="156" x2="588" y2="156" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="546" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">Save word</text>
+
+  <!-- PostgreSQL -> Anki Export -->
+  <line x1="784" y1="156" x2="868" y2="156" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="826" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">Export .txt</text>
+
+  <!-- Web API -> RabbitMQ -->
+  <line x1="408" y1="204" x2="408" y2="290" stroke="#EA580C" stroke-width="2.2" marker-end="url(#arrow-orange)"/>
+  <text x="418" y="242" font-size="11" font-weight="600" fill="#C2410C">1. Publish</text>
+
+  <!-- RabbitMQ -> Worker -->
+  <line x1="504" y1="340" x2="588" y2="340" stroke="#EA580C" stroke-width="2.2" marker-end="url(#arrow-orange)"/>
+  <text x="546" y="330" text-anchor="middle" font-size="11" font-weight="600" fill="#C2410C">2. Consume</text>
+
+  <!-- Worker <-> Azure OpenAI -->
+  <line x1="788" y1="340" x2="868" y2="340" stroke="#7C3AED" stroke-width="2.2" marker-start="url(#arrow-purple)" marker-end="url(#arrow-purple)"/>
+  <text x="828" y="330" text-anchor="middle" font-size="11" font-weight="600" fill="#6D28D9">3. Generate</text>
+
+  <!-- Worker -> PostgreSQL -->
+  <line x1="688" y1="294" x2="688" y2="208" stroke="#059669" stroke-width="2.2" marker-end="url(#arrow-green)"/>
+  <text x="698" y="242" font-size="11" font-weight="600" fill="#047857">4. Save results</text>
+
+  <!-- ================= LEGEND ================= -->
+  <g transform="translate(274, 426)">
+    <line x1="0" y1="10" x2="26" y2="10" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+    <text x="34" y="14" font-size="12" fill="#475569">Sync HTTP</text>
+
+    <line x1="126" y1="10" x2="152" y2="10" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+    <text x="160" y="14" font-size="12" fill="#475569">Async queue</text>
+
+    <line x1="266" y1="10" x2="292" y2="10" stroke="#7C3AED" stroke-width="3" stroke-linecap="round"/>
+    <text x="300" y="14" font-size="12" fill="#475569">AI generation</text>
+
+    <line x1="412" y1="10" x2="438" y2="10" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+    <text x="446" y="14" font-size="12" fill="#475569">Storage / export</text>
+  </g>
+</svg>
