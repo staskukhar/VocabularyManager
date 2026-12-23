@@ -13,6 +13,6 @@ namespace VocabularyManager.UseCases.Interfaces
 
         Task<int> DeleteWordById(int wordId);
 
-        Task UpdateWord(Word word);
+        Task UpdateWord(UpdateWordRequest request);
     }
 }

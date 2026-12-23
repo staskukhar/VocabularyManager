@@ -21,6 +21,9 @@ namespace VocabularyManager.Infrastructure.Data.Configurations
 
             builder.Property(m => m.Level)
                 .HasMaxLength(50);
+
+            builder.Property(m => m.Image)
+                .IsRequired(false);
         }
     }
 }

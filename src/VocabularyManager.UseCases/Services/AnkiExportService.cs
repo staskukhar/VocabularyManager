@@ -50,9 +50,20 @@ namespace VocabularyManager.UseCases.Services
         private static string RenderMeaning(Meaning m)
         {
             string def = EscapeHtml(m.Definition!);
-            return string.IsNullOrEmpty(m.LexemeType)
+            string text = string.IsNullOrEmpty(m.LexemeType)
                 ? def
                 : $"{def} [{EscapeHtml(m.LexemeType)}]";
+
+            if (m.Examples.Count > 0)
+            {
+                string examples = string.Join("<br>", m.Examples.Select(e => EscapeHtml(e.Sentence)));
+                text = $"{text}<br>{examples}";
+            }
+
+            if (m.Image is null) return text;
+
+            string imageTag = $"<img src=\"data:image/png;base64,{Convert.ToBase64String(m.Image)}\" style=\"width:512px;height:512px;\">";
+            return $"{text}<br>{imageTag}";
         }
 
         private static string EscapeHtml(string text) =>

@@ -48,6 +48,11 @@ public static class DependencyInjection
         services.AddSingleton(EnrichmentOptions.FromConfiguration(configuration));
         services.AddScoped<WordEnrichmentConsumer>();
 
+        string imageDeploymentName = configuration["AzureOpenAI:ImageDeploymentName"] ?? "gpt-image-2";
+        services.AddSingleton<IImageEnrichmentService>(
+            new AzureImageGenerationService(azureEndpoint, apiKey, imageDeploymentName));
+        services.AddScoped<ImageEnrichmentConsumer>();
+
         return services;
     }
 

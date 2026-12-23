@@ -7,6 +7,8 @@ namespace VocabularyManager.BlazorApp.Models.Views
         public string? Definition { get; set; }
         public string? Level { get; set; }
         public int WordId { get; set; }
+        public byte[]? Image { get; set; }
+        public bool GenerateImage { get; set; } = false;
 
         public List<ExampleView> Examples { get; set; } = [];
 

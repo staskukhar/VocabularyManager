@@ -9,8 +9,7 @@ namespace VocabularyManager.Infrastructure.Data
         {
             string connectionString =
                 Environment.GetEnvironmentVariable("VocabularyDbConnection")
-                ?? throw new InvalidOperationException(
-                    "Set the VocabularyDbConnection environment variable before running EF migrations.");
+                ?? "Host=localhost;Database=design-time";
 
             DbContextOptionsBuilder<VocabularyContext> optionsBuilder = new DbContextOptionsBuilder<VocabularyContext>();
             optionsBuilder.UseNpgsql(connectionString);

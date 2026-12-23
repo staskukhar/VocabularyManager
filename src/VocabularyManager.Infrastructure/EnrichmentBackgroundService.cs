@@ -41,6 +41,17 @@ namespace VocabularyManager.Infrastructure
                 _ => { },
                 stoppingToken);
 
+            await using SubscriptionResult imageSubscription = await _bus.PubSub.SubscribeAsync<EnrichMeaningWithImageMessage>(
+                "word-enrichment",
+                async (message, ct) =>
+                {
+                    using IServiceScope scope = _serviceProvider.CreateScope();
+                    ImageEnrichmentConsumer consumer = scope.ServiceProvider.GetRequiredService<ImageEnrichmentConsumer>();
+                    await consumer.HandleAsync(message, ct);
+                },
+                _ => { },
+                stoppingToken);
+
             await Task.Delay(Timeout.Infinite, stoppingToken).ConfigureAwait(false);
         }
     }

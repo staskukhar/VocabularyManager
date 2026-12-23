@@ -61,6 +61,9 @@ namespace VocabularyManager.Infrastructure.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
+                    b.Property<byte[]>("Image")
+                        .HasColumnType("bytea");
+
                     b.Property<string>("Level")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");

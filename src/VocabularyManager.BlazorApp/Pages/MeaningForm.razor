@@ -16,6 +16,14 @@
         <InputTextArea class="form-control" @bind-Value="Meaning.Definition" rows="2"></InputTextArea>
     </div>
     
+    @if (Meaning.Image == null)
+    {
+        <div class="form-check mb-2">
+            <InputCheckbox class="form-check-input" id="@($"generateImage_{Meaning.GetHashCode()}")" @bind-Value="Meaning.GenerateImage" />
+            <label class="form-check-label" for="@($"generateImage_{Meaning.GetHashCode()}")">Generate image with AI</label>
+        </div>
+    }
+
     <div class="d-flex flex-row">
         @if (ShowDeleteButton)
         {

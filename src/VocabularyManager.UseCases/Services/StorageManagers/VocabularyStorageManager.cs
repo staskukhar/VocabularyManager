@@ -36,8 +36,9 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                 throw new EntityNotFoundException(nameof(Vocabulary), vocabularyId);
             }
 
-            List<(Word Word, bool EnrichWithAi)> newWordEntries = [];
+            List<(Word Word, bool EnrichWithAi, List<bool> MeaningImageFlags)> newWordEntries = [];
             List<(List<Meaning> Meanings, string WordContent)> pendingEnrichment = [];
+            List<(List<(Meaning Meaning, bool GenerateImage)> Pairs, string WordContent)> pendingImageEnrichment = [];
             List<Word> pendingMeaningGeneration = [];
 
             foreach (AddWordRequest request in requests)
@@ -58,6 +59,18 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                         pendingEnrichment.Add((addedMeanings, request.WordContent));
                     }
 
+                    if (addedMeaningIds.Any())
+                    {
+                        List<(Meaning, bool)> imagePairs = requestWord.Meanings
+                            .Zip(request.Meanings, (meaning, req) => (meaning, req.GenerateImage))
+                            .Where(pair => addedMeaningIds.Contains(pair.meaning.Id) && pair.GenerateImage)
+                            .ToList();
+                        if (imagePairs.Count > 0)
+                        {
+                            pendingImageEnrichment.Add((imagePairs, request.WordContent));
+                        }
+                    }
+
                     if (request.EnrichWithAi && requestWord.Meanings.Count == 0)
                     {
                         pendingMeaningGeneration.Add(existingWord);
@@ -67,7 +80,8 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                 {
                     requestWord.VocabularyId = vocabularyId;
                     Word addedWord = await _wordRepository.AddAsync(requestWord);
-                    newWordEntries.Add((addedWord, request.EnrichWithAi));
+                    List<bool> imageFlags = request.Meanings.Select(m => m.GenerateImage).ToList();
+                    newWordEntries.Add((addedWord, request.EnrichWithAi, imageFlags));
 
                     if (request.EnrichWithAi && requestWord.Meanings.Count == 0)
                     {
@@ -78,7 +92,7 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
 
             await _vocabularyRepository.SaveChangesAsync();
 
-            foreach ((Word newWord, bool enrichWithAi) in newWordEntries)
+            foreach ((Word newWord, bool enrichWithAi, List<bool> imageFlags) in newWordEntries)
             {
                 if (newWord.Meanings.Count > 0)
                 {
@@ -86,6 +100,15 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                     if (enrichWithAi)
                     {
                         pendingEnrichment.Add((newWord.Meanings, newWord.WordContent));
+                    }
+
+                    List<(Meaning, bool)> imagePairs = newWord.Meanings
+                        .Zip(imageFlags, (meaning, flag) => (meaning, flag))
+                        .Where(pair => pair.meaning.Id > 0 && pair.flag)
+                        .ToList();
+                    if (imagePairs.Count > 0)
+                    {
+                        pendingImageEnrichment.Add((imagePairs, newWord.WordContent));
                     }
                 }
             }
@@ -96,6 +119,16 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
                 {
                     await _enrichmentPublisher.PublishAsync(
                         new EnrichMeaningMessage(meaning.Id, wordContent, meaning.LexemeType, meaning.Level),
+                        CancellationToken.None);
+                }
+            }
+
+            foreach ((List<(Meaning Meaning, bool _)> pairs, string wordContent) in pendingImageEnrichment)
+            {
+                foreach ((Meaning meaning, bool _) in pairs.Where(p => p.Meaning.Id > 0))
+                {
+                    await _enrichmentPublisher.PublishAsync(
+                        new EnrichMeaningWithImageMessage(meaning.Id, wordContent, meaning.LexemeType, meaning.Definition),
                         CancellationToken.None);
                 }
             }

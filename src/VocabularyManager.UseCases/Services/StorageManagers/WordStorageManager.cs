@@ -11,13 +11,16 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
     {
         private readonly IWordRepository _wordRepository;
         private readonly IRepositoryBase<Vocabulary> _vocabularyRepository;
+        private readonly IEnrichmentPublisher _enrichmentPublisher;
 
         public WordStorageManager(
             IWordRepository wordRepository,
-            IRepositoryBase<Vocabulary> vocabularyRepository)
+            IRepositoryBase<Vocabulary> vocabularyRepository,
+            IEnrichmentPublisher enrichmentPublisher)
         {
             _wordRepository = wordRepository;
             _vocabularyRepository = vocabularyRepository;
+            _enrichmentPublisher = enrichmentPublisher;
         }
 
         public async Task<Word> GetWordById(int wordId)
@@ -80,11 +83,38 @@ namespace VocabularyManager.UseCases.Services.StoreManagers
             return wordToDelete.Id;
         }
 
-        public async Task UpdateWord(Word word)
+        public async Task UpdateWord(UpdateWordRequest request)
         {
+            Word word = MapToWord(request);
+
+            List<(Meaning Meaning, bool GenerateImage)> meaningsWantingImage = word.Meanings
+                .Zip(request.Meanings, (meaning, req) => (meaning, req.GenerateImage))
+                .Where(pair => pair.GenerateImage)
+                .ToList();
+
             await _wordRepository.UpdateAsync(word);
             await _wordRepository.SaveChangesAsync();
+
+            foreach ((Meaning meaning, bool _) in meaningsWantingImage.Where(p => p.Meaning.Id > 0))
+            {
+                await _enrichmentPublisher.PublishAsync(
+                    new EnrichMeaningWithImageMessage(meaning.Id, word.WordContent, meaning.LexemeType, meaning.Definition),
+                    CancellationToken.None);
+            }
         }
+
+        private static Word MapToWord(UpdateWordRequest request) =>
+            new Word(request.WordContent)
+            {
+                Id = request.Id,
+                VocabularyId = request.VocabularyId,
+                Meanings = request.Meanings.Select(m => new Meaning(m.LexemeType, m.Definition, m.Level)
+                {
+                    Id = m.Id,
+                    WordId = m.WordId,
+                    Image = m.Image
+                }).ToList()
+            };
 
         private static WordDTO ToWordDTO(Word word) => new WordDTO
         {

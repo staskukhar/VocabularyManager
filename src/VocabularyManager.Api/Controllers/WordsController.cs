@@ -62,7 +62,7 @@ namespace VocabularyManager.Api.Controllers
         [ServiceFilter(typeof(UpdateWordValidationFilter))]
         public async Task<IActionResult> UpdateWord([FromBody] UpdateWordRequest request)
         {
-            await _wordStoreManager.UpdateWord(WordMapper.ToEntity(request));
+            await _wordStoreManager.UpdateWord(request);
             return Ok();
         }
     }

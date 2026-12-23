@@ -7,6 +7,7 @@ namespace VocabularyManager.UseCases.DTOs
         public string? Definition { get; set; }
         public string? Level { get; set; }
         public int WordId { get; set; }
+        public byte[]? Image { get; set; }
 
         public MeaningDTO() { }
 

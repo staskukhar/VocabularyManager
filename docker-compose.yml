@@ -103,6 +103,7 @@ services:
       AzureOpenAI__DeploymentName: ${AZURE_OPENAI_DEPLOYMENT_NAME}
       AzureOpenAI__Endpoint: ${AZURE_OPENAI_ENDPOINT}
       AzureOpenAI__ApiKey: ${AZURE_OPENAI_API_KEY}
+      AzureOpenAI__ImageDeploymentName: ${AZURE_OPENAI_IMAGE_DEPLOYMENT_NAME}
       Enrichment__MaxMeaningsPerWord: ${ENRICHMENT_MAX_MEANINGS_PER_WORD:-3}
     ports:
       - "${API_PORT}:8080"

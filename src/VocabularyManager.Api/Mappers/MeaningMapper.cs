@@ -12,6 +12,7 @@ internal static class MeaningMapper
         new Meaning(request.LexemeType, request.Definition, request.Level)
         {
             Id = request.Id,
-            WordId = request.WordId
+            WordId = request.WordId,
+            Image = request.Image
         };
 }

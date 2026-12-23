@@ -22,5 +22,10 @@ namespace VocabularyManager.Infrastructure.Messaging
         {
             await _bus.PubSub.PublishAsync(message, ct);
         }
+
+        public async Task PublishAsync(EnrichMeaningWithImageMessage message, CancellationToken ct)
+        {
+            await _bus.PubSub.PublishAsync(message, ct);
+        }
     }
 }

@@ -87,6 +87,14 @@ else
                         }
                     </div>
                 }
+                @if (meaning.Image != null)
+                {
+                    <div class="d-flex align-items-center gap-2 ms-2 mb-3">
+                        <img src="data:image/png;base64,@Convert.ToBase64String(meaning.Image)"
+                             style="width:512px;height:512px;object-fit:cover;border-radius:4px;" alt="" />
+                        <FluentBadge Appearance="Appearance.Accent">AI</FluentBadge>
+                    </div>
+                }
             }
             @if (!isGlobalMode && isAdmin)
             {

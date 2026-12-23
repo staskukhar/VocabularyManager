@@ -26,6 +26,7 @@ namespace VocabularyManager.BlazorApp.Services
                 Definition = meaning.Definition,
                 Level = meaning.Level,
                 WordId = meaning.WordId,
+                Image = meaning.Image,
                 Examples = meaning.Examples.Select(e => new ExampleView
                 {
                     Id = e.Id,

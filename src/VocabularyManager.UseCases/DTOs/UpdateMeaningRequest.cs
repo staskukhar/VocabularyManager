@@ -7,4 +7,6 @@ public class UpdateMeaningRequest
     public string? Definition { get; init; }
     public string? Level { get; init; }
     public int WordId { get; init; }
+    public byte[]? Image { get; init; }
+    public bool GenerateImage { get; init; } = false;
 }
